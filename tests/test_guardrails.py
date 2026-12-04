@@ -10,6 +10,7 @@ EXPECTED_SKILLS = [
     "operator-release",
     "operator-trader",
     "operator-universe",
+    "operator-evolve",
 ]
 
 REQUIRED_DOCS = [
@@ -19,6 +20,7 @@ REQUIRED_DOCS = [
     "SECURITY.md",
     "CONTRIBUTING.md",
     "CHANGELOG.md",
+    "TRAINING.md",
 ]
 
 
@@ -52,6 +54,18 @@ class TestGuardrails(unittest.TestCase):
                 f"{skill}/SKILL.md does not mention the approval rule",
             )
 
+    def test_evolve_cannot_self_merge(self):
+        """Evolve can draft its own upgrade but must say it can never merge it."""
+        content = (REPO_ROOT / "operator-evolve" / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("never", content.lower())
+        self.assertIn("merge", content.lower())
+
+    def test_evolve_journal_is_append_only(self):
+        content = (REPO_ROOT / "TRAINING.md").read_text(encoding="utf-8")
+        self.assertIn("never rewritten", content.lower())
+
     def test_trader_skill_carries_not_financial_advice(self):
         content = (REPO_ROOT / "operator-trader" / "SKILL.md").read_text(
             encoding="utf-8"
@@ -63,6 +77,13 @@ class TestGuardrails(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn('"paper": true', content)
+
+    def test_train_workflow_exists(self):
+        path = REPO_ROOT / ".github" / "workflows" / "train.yml"
+        self.assertTrue(
+            path.is_file(),
+            "missing .github/workflows/train.yml — add it (see README: The 24/7 loop)",
+        )
 
 
 if __name__ == "__main__":
