@@ -1,0 +1,16 @@
+{
+  "name": "moosa-operator",
+  "version": "1.0.0",
+  "description": "The super agent skill pack. Every consequential action requires the user's typed yes.",
+  "author": { "name": "Moosa Alzaabi" },
+  "license": "MIT",
+  "skills": [
+    "./operator-audit",
+    "./operator-evolve",
+    "./operator-issues",
+    "./operator-release",
+    "./operator-repo",
+    "./operator-trader",
+    "./operator-universe"
+  ]
+}
