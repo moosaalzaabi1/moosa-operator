@@ -1,0 +1,11 @@
+{
+  "name": "moosa-operator",
+  "owner": { "name": "Moosa Alzaabi" },
+  "plugins": [
+    {
+      "name": "moosa-operator",
+      "source": "./",
+      "description": "The super agent skill pack: audit, manage and orchestrate the Moosa Alzaabi GitHub universe. Every consequential action requires a typed yes."
+    }
+  ]
+}
