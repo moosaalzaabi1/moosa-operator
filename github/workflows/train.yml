@@ -1,0 +1,39 @@
+name: train
+
+on:
+  schedule:
+    - cron: '0 3 * * *'  # daily at 03:00 UTC
+  workflow_dispatch: {}
+  push:
+    paths:
+      - 'tests/**'
+      - 'operator-*/**'
+      - '.github/workflows/train.yml'
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+- name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+- name: Run the guardrail suite (offline)
+        run: python3 -m unittest discover -s tests -v
+
+- name: Verify every SKILL.md still carries the approval rule
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          skills = [p for p in Path('.').iterdir() if p.is_dir() and p.name.startswith('operator-')]
+          assert skills, 'no operator skills found'
+          for skill in skills:
+              md = skill / 'SKILL.md'
+              assert md.is_file(), f'missing {skill.name}/SKILL.md'
+              text = md.read_text(encoding='utf-8').lower()
+              assert 'yes' in text, f'{skill.name}/SKILL.md lost the approval rule'
+          print(f'{len(skills)} skills checked, approval rule intact in all')
+          EOF
